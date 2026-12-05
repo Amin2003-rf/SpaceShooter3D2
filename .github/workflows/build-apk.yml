@@ -1,0 +1,45 @@
+
+name: Build SpaceShooter3D APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Extract game files
+        run: |
+          mkdir extracted
+          unzip -q "SpaceShooter3D-Android-GitHub (1).zip" -d extracted
+          test -f extracted/build.gradle
+
+      - name: Build APK
+        working-directory: extracted
+        run: gradle assembleRelease --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpaceShooter3D-apk
+          path: extracted/app/build/outputs/apk/release/*.apk
